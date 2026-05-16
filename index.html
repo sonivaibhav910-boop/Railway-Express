@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RailWay Express – Train Reservation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" type="text/css" href="http://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+    <script defer src="main.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <rect x="2" y="10" width="24" height="12" rx="3" fill="currentColor" opacity="0.2"/>
+      <rect x="2" y="10" width="24" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="8" cy="22" r="2.5" fill="currentColor"/>
+      <circle cx="20" cy="22" r="2.5" fill="currentColor"/>
+      <path d="M6 10V6a2 2 0 012-2h12a2 2 0 012 2v4" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M2 16h24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10 13v3M14 13v3M18 13v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    RailWay <span>Express</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+  <button class="nav-btn active" onclick="showPage('home')">Home</button>
+  <button class="nav-btn" onclick="showPage('trains')" id="nav-trains" style="display:none">Results</button>
+  <button class="nav-btn" onclick="requireLogin('bookings')">My Bookings</button>
+
+  <!-- Guest buttons (shown when logged out) -->
+  <span id="nav-guest" style="display:inline-flex; gap:6px;">
+    <button class="nav-btn" onclick="showPage('auth-login')">Login</button>
+    <button class="nav-btn cta" onclick="showPage('auth-register')">Register</button>
+  </span>
+
+  <!-- User chip (shown when logged in) -->
+  <span id="nav-logged" style="display:none; align-items:center; gap:10px;">
+    <div class="nav-user-chip">
+      <div class="nav-user-avatar" id="nav-avatar">?</div>
+      <span id="nav-name">User</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </span>
+</div>
+</nav>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">🚆 India's Premier Rail Booking</div>
+    <h1>Journey Begins<br/>With a Single Click</h1>
+    <p>Search trains, compare fares, and book tickets across 8,000+ routes instantly.</p>
+
+    <div class="search-box">
+      <div class="search-tabs">
+        <button class="tab-btn active">One Way</button>
+        <button class="tab-btn">Round Trip</button>
+      </div>
+      <div class="search-grid">
+        <div class="field-group">
+          <label>From</label>
+          <input type="text" id="from-station" placeholder="e.g. New Delhi" list="stations-list"/>
+        </div>
+        <button class="swap-btn" onclick="swapStations()" title="Swap stations">⇄</button>
+        <div class="field-group">
+          <label>To</label>
+          <input type="text" id="to-station" placeholder="e.g. Mumbai" list="stations-list"/>
+        </div>
+        <div class="field-group">
+          <label>Journey Date</label>
+          <input type="date" id="journey-date"/>
+        </div>
+        <div class="field-group">
+          <label>Passengers</label>
+          <select id="passengers">
+            <option>1 Passenger</option>
+            <option>2 Passengers</option>
+            <option>3 Passengers</option>
+            <option>4 Passengers</option>
+            <option>5 Passengers</option>
+            <option>6 Passengers</option>
+          </select>
+        </div>
+      </div>
+      <button class="search-btn" onclick="searchTrains()">🔍 Search Trains</button>
+    </div>
+
+    <datalist id="stations-list">
+      <option value="New Delhi"/>
+      <option value="Mumbai Central"/>
+      <option value="Bangalore City"/>
+      <option value="Chennai Central"/>
+      <option value="Kolkata Howrah"/>
+      <option value="Hyderabad"/>
+      <option value="Ahmedabad"/>
+      <option value="Jaipur"/>
+      <option value="Pune"/>
+      <option value="Lucknow"/>
+      <option value="Patna"/>
+      <option value="Bhopal"/>
+      <option value="Agra"/>
+      <option value="Varanasi"/>
+      <option value="Amritsar"/>
+      <option value="Kochi"/>
+      <option value="Goa"/>
+      <option value="Surat"/>
+    </datalist>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num">12,000+</div><div class="stat-label">Daily Trains</div></div>
+      <div class="stat"><div class="stat-num">8,500+</div><div class="stat-label">Stations</div></div>
+      <div class="stat"><div class="stat-num">23M+</div><div class="stat-label">Happy Passengers</div></div>
+      <div class="stat"><div class="stat-num">99.2%</div><div class="stat-label">Uptime</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTH PAGE ==================== -->
+<div class="page" id="page-auth-login">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:28px;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--gold)">🚆 RailWay <span style="color:var(--text)">Express</span></div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <!-- LOGIN -->
+      <div class="form-section active" id="section-login">
+        <div class="field"><label>Email address</label><input type="email" id="login-email" placeholder="you@example.com"/><div class="field-error" id="err-login-email">Please enter a valid email.</div></div>
+        <div class="field"><label>Password</label><div class="password-wrap"><input type="password" id="login-password" placeholder="Your password"/><button class="toggle-pw" onclick="togglePw('login-password',this)" tabindex="-1">👁</button></div><div class="field-error" id="err-login-password">Password is required.</div></div>
+        <div class="remember-row"><label><input type="checkbox" id="remember-me"/> Remember me</label><a href="#" class="forgot-link" onclick="showForgot();return false;">Forgot password?</a></div>
+        <button class="auth-btn" onclick="doLogin()">Login to your account</button>
+        <div class="auth-switch">No account? <button onclick="switchAuthTab('register')">Register now</button></div>
+      </div>
+      <!-- REGISTER -->
+      <div class="form-section" id="section-register">
+        <div class="field-row">
+          <div class="field"><label>First name</label><input type="text" id="reg-first" placeholder="Vaibhav"/><div class="field-error" id="err-reg-first">Required.</div></div>
+          <div class="field"><label>Last name</label><input type="text" id="reg-last" placeholder="Soni"/><div class="field-error" id="err-reg-last">Required.</div></div>
+        </div>
+        <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"/><div class="field-error" id="err-reg-email">Enter a valid email.</div></div>
+        <div class="field"><label>Phone</label><input type="tel" id="reg-phone" placeholder="+91 9876543210"/><div class="field-error" id="err-reg-phone">Enter a valid phone.</div></div>
+        <div class="field"><label>Password</label><div class="password-wrap"><input type="password" id="reg-password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/><button class="toggle-pw" onclick="togglePw('reg-password',this)" tabindex="-1">👁</button></div><div class="pw-bar"><div class="pw-bar-fill" id="pw-fill"></div></div><div class="pw-label" id="pw-label">Enter a password</div><div class="field-error" id="err-reg-password">Min. 8 characters required.</div></div>
+        <div class="field"><label>Confirm password</label><div class="password-wrap"><input type="password" id="reg-confirm" placeholder="Repeat password"/><button class="toggle-pw" onclick="togglePw('reg-confirm',this)" tabindex="-1">👁</button></div><div class="field-error" id="err-reg-confirm">Passwords do not match.</div></div>
+        <div class="terms">By registering you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</div>
+        <button class="auth-btn" onclick="doRegister()">Create account</button>
+        <div class="auth-switch">Have an account? <button onclick="switchAuthTab('login')">Login</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TRAINS PAGE ==================== -->
+<div class="page" id="page-trains">
+  <div class="page-header">
+    <h2 id="trains-heading">Available Trains</h2>
+    <p id="trains-subheading">Select a class and book your seat</p>
+  </div>
+  <div class="trains-container">
+    <div class="filter-bar">
+      <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600">Filter:</span>
+      <button class="filter-chip active" onclick="filterTrains('all', this)">All Trains</button>
+      <button class="filter-chip" onclick="filterTrains('morning', this)">Morning (5–12)</button>
+      <button class="filter-chip" onclick="filterTrains('afternoon', this)">Afternoon (12–18)</button>
+      <button class="filter-chip" onclick="filterTrains('evening', this)">Evening (18–24)</button>
+      <button class="filter-chip" onclick="filterTrains('ac', this)">AC Only</button>
+    </div>
+    <div id="trains-list"></div>
+  </div>
+</div>
+
+<!-- ==================== BOOKING PAGE ==================== -->
+<div class="page" id="page-booking">
+  <div class="page-header">
+    <h2>Passenger Details</h2>
+    <p>Fill in passenger info to complete your booking</p>
+  </div>
+  <div class="booking-container">
+    <div class="booking-grid">
+      <!-- LEFT: Form -->
+      <div>
+        <div class="booking-form-card">
+          <h3>👤 Passenger Information</h3>
+          <div class="passenger-header">
+            <h4>Passenger 1 (Primary)</h4>
+          </div>
+          <div id="passengers-forms"></div>
+          <button class="add-btn" id="add-pax-btn" onclick="addPassenger()" style="margin-top:4px">+ Add Passenger</button>
+        </div>
+
+        <div class="booking-form-card" style="margin-top:16px">
+          <h3>📞 Contact Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="contact-email" placeholder="you@example.com"/>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="contact-phone" placeholder="+91 9876543210"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Summary -->
+      <div>
+        <div class="summary-card">
+          <h3>📋 Booking Summary</h3>
+          <div class="summary-train-name" id="sum-train-name">—</div>
+          <div class="summary-route" id="sum-route">—</div>
+          <hr class="summary-divider"/>
+          <div class="summary-row"><span>Train Class</span><span id="sum-class">—</span></div>
+          <div class="summary-row"><span>Date</span><span id="sum-date">—</span></div>
+          <div class="summary-row"><span>Passengers</span><span id="sum-pax">—</span></div>
+          <div class="summary-row"><span>Base Fare</span><span id="sum-base">—</span></div>
+          <div class="summary-row"><span>Reservation Fee</span><span id="sum-fee">—</span></div>
+          <div class="summary-row"><span>GST (5%)</span><span id="sum-gst">—</span></div>
+          <hr class="summary-divider"/>
+          <div class="summary-row total"><span>Total Amount</span><span id="sum-total">—</span></div>
+          <button class="pay-btn" onclick="confirmBooking()">💳 Confirm & Pay</button>
+          <div class="secure-note">🔒 Secured by 256-bit SSL encryption</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MY BOOKINGS PAGE ==================== -->
+<div class="page" id="page-bookings">
+  <div class="page-header">
+    <h2>My Bookings</h2>
+    <p>View and manage all your reservations</p>
+  </div>
+  <div class="bookings-container">
+    <div id="bookings-list"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-icon" id="modal-icon">🎉</div>
+    <h3 id="modal-title">Booking Confirmed!</h3>
+    <p id="modal-message">Your journey has been booked successfully.</p>
+    <div class="modal-pnr" id="modal-pnr-box">
+      <div class="modal-pnr-label">PNR Number</div>
+      <div class="modal-pnr-value" id="modal-pnr"></div>
+    </div>
+    <div id="modal-buttons">
+      <button class="modal-btn" onclick="closeModal(); showPage('bookings')">View Booking</button>
+      <button class="modal-btn secondary" onclick="closeModal(); showPage('home')">Book Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+window.watsonAssistantChatOptions = {
+    integrationID: "c0606ae5-3dcd-48b1-a881-c1c1eb97406c",
+    region: "au-syd",
+    serviceInstanceID: "49374ec0-1ce0-4e10-9434-2b8572e58625",
+    onLoad: async (instance) => { await instance.render(); }
+  };
+  setTimeout(function(){
+    const t=document.createElement('script');
+    t.src="https://web-chat.global.assistant.watson.appdomain.cloud/versions/" + (window.watsonAssistantChatOptions.clientVersion || 'latest') + "/WatsonAssistantChatEntry.js";
+    document.head.appendChild(t);
+  });
+</script>
+
+<!-- FOOTER -->
+<footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Book Ticket</a></li>
+                        <li><a href="#">Train Schedule</a></li>
+                        <li><a href="#">PNR Status</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Account</a></li>
+                        <li><a href="#">Support Center</a></li>
+                        <li><a href="#">Feedback</a></li>
+                        <li><a href="#">Contacts</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul>
+                        <li class="mt-one-half">
+                        <a href="#" class="footer-link">Email:sonivaibhav910@gmail.com</a>
+                        </li>
+                        <li class="mt-one-half">
+                        <a href="#" class="footer-link">Phone:+91 8955236798</a>
+                        </li>
+                        <li class="mt-one-half">
+                        <a href="#" class="footer-link">Location:Rajasthan,India</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>follow us</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-google-plus-g"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+</footer>
+
+<footer style="background-color: #000000;">
+      <bottom>
+        <h1 style="color: #f0c878;" style="font-family: Arial, Helvetica, sans-serif;">
+          <center><i>RAILWAY EXPRESS...</i></center></h1>
+        <h2 style="color: azure;" style="bottom: 1.4rem;"><center><p>© 2026 Railway Reservation System | All Rights Reserved</p></center></h2>
+        <h3 style="color: #f0c878;"><center>Developed by Vaibhav Soni</center></h3>
+      </bottom>
+  </footer>
+
+</body>
+</html>
